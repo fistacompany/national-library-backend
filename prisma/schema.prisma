@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+}
+
+model Student {
+  id                 Int           @id @default(autoincrement())
+  name               String
+  fatherName         String?
+  motherName         String?
+  dob                DateTime?
+  gender             String?
+  mobile             String
+  whatsAppNo         String?       // New
+  parentMobile       String?       // New
+  email              String?
+  aadharNo           String?       // New: 12 digits
+  profilePicture     String?       // New: Base64 or URL
+  addressPresent     String?
+  addressPermanent   String?
+  schoolName         String?
+  shift              String?       // JSON string for multi-select or comma-separated
+  isActive           Boolean       @default(true)
+  paymentReminderDay Int?          // 1-30
+  monthlyFee         Int?          // New: Per student fee
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  
+  attendance         Attendance[]
+  payments           Payment[]
+  whatsappLogs       WhatsAppLog[]
+}
+
+model Attendance {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  date      DateTime // Stored as midnight UTC for the day
+  status    String   // PRESENT, ABSENT
+  markedBy  String?
+  createdAt DateTime @default(now())
+
+  student   Student  @relation(fields: [studentId], references: [id])
+
+  @@unique([studentId, date])
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  month     Int      // 1-12
+  year      Int
+  amount    Float
+  method    String   // CASH, UPI, CARD, OTHER
+  proofUrl  String?
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  student   Student  @relation(fields: [studentId], references: [id])
+}
+
+model WhatsAppLog {
+  id           Int      @id @default(autoincrement())
+  studentId    Int
+  message      String
+  templateUsed String?
+  status       String   // SENT, FAILED
+  response     String?
+  sentAt       DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  student      Student  @relation(fields: [studentId], references: [id])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  user      String
+  action    String
+  details   String?
+  reason    String?
+  createdAt DateTime @default(now())
+}
+
+model SystemConfig {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
