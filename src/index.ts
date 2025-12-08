@@ -9,6 +9,7 @@ import whatsappRoutes from './routes/whatsapp';
 import dashboardRoutes from './routes/dashboard';
 import authRoutes from './routes/auth';
 import { authenticateToken } from './middleware/auth';
+import { ensureAdminExists } from './utils/ensureAdmin';
 
 dotenv.config();
 
@@ -35,6 +36,21 @@ app.use('/api/payments', authenticateToken, paymentRoutes);
 app.use('/api/whatsapp', authenticateToken, whatsappRoutes);
 app.use('/api/dashboard', authenticateToken, dashboardRoutes);
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+// Initialize server
+async function startServer() {
+    try {
+        console.log('Initializing server...');
+
+        // Ensure admin user exists (for Render free tier - no shell access)
+        await ensureAdminExists();
+
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
+        });
+    } catch (error) {
+        console.error('Failed to start server:', error);
+        process.exit(1);
+    }
+}
+
+startServer();
