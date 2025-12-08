@@ -10,6 +10,7 @@ import dashboardRoutes from './routes/dashboard';
 import authRoutes from './routes/auth';
 import { authenticateToken } from './middleware/auth';
 import { ensureAdminExists } from './utils/ensureAdmin';
+import { seedDemoStudent } from './utils/seedDemoStudent';
 
 dotenv.config();
 
@@ -43,6 +44,9 @@ async function startServer() {
 
         // Ensure admin user exists (for Render free tier - no shell access)
         await ensureAdminExists();
+
+        // Seed demo student for testing overdue payments
+        await seedDemoStudent();
 
         app.listen(PORT, () => {
             console.log(`Server running on http://localhost:${PORT}`);
