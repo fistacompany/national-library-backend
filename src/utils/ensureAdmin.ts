@@ -34,16 +34,3 @@ export async function ensureAdminExists() {
         // Don't throw - let the app continue even if admin creation fails
     }
 }
-
-// Only run if called directly (not imported)
-if (import.meta.url === `file://${process.argv[1]}`) {
-    ensureAdminExists()
-        .then(() => {
-            console.log('Done!');
-            process.exit(0);
-        })
-        .catch((error) => {
-            console.error('Fatal error:', error);
-            process.exit(1);
-        });
-}
